@@ -38,7 +38,8 @@ export interface Persona {
   specialty: string;
   emoji: string;
   tone: Tone;
-  topic: CouncilTopic;
+  /** Built-in members have a topic used by the demo replies; owner-added members may not. */
+  topic?: CouncilTopic | undefined;
   tagline: string;
   personality: string;
   skills: string[];

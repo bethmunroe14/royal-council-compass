@@ -1,11 +1,11 @@
-import type { Priority, Task, TaskCategory } from "./schema";
+import type { Priority, Task } from "./schema";
 import { daysUntil } from "./dates";
 
 export type TaskStatusFilter = "all" | "active" | "completed" | "overdue";
 
 export interface TaskFilters {
   status: TaskStatusFilter;
-  category: TaskCategory | "all";
+  category: string;
   priority: Priority | "all";
   query: string;
 }

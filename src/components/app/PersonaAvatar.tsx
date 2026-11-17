@@ -11,8 +11,25 @@ export const TONE_CLASSES: Record<Tone, { tile: string; text: string; ring: stri
   silver: { tile: "bg-tone-silver-soft", text: "text-tone-silver", ring: "ring-tone-silver/30" },
 };
 
-export function PersonaAvatar({ persona, size = "md" }: { persona: Persona; size?: "sm" | "md" | "lg" }) {
+export function PersonaAvatar({
+  persona,
+  size = "md",
+}: {
+  persona: Persona & { imageDataUrl?: string | null | undefined };
+  size?: "sm" | "md" | "lg";
+}) {
   const t = TONE_CLASSES[persona.tone];
+  const sizeCls = cn(size === "sm" && "size-9", size === "md" && "size-14", size === "lg" && "size-20");
+  if (persona.imageDataUrl) {
+    return (
+      <img
+        src={persona.imageDataUrl}
+        alt=""
+        aria-hidden
+        className={cn("shrink-0 rounded-2xl object-cover ring-2", t.ring, sizeCls)}
+      />
+    );
+  }
   return (
     <span
       aria-hidden

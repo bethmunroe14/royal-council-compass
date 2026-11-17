@@ -3,7 +3,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { HardDrive, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { NAV_ITEMS } from "@/config/navigation";
+import { visibleModuleGroups } from "@/config/modules";
+import { useAppData } from "@/state/app-data";
 import { cn } from "@/lib/utils";
 import { Mascot } from "./Mascot";
 import { DataStatusBanner } from "./DataStatusBanner";
@@ -21,31 +22,42 @@ function Wordmark() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { data } = useAppData();
+  const groups = visibleModuleGroups(data.custom.hiddenModules);
   return (
-    <ul className="space-y-1">
-      {NAV_ITEMS.map((item) => {
-        const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
-        const Icon = item.icon;
-        return (
-          <li key={item.to}>
-            <Link
-              to={item.to}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[0.95rem] font-bold transition-colors focus-visible:ring-[3px] focus-visible:ring-sidebar-ring focus-visible:outline-none",
-                active
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow"
-                  : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-              )}
-            >
-              <Icon className="size-5 shrink-0" aria-hidden />
-              {item.label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-5">
+      {groups.map((g) => (
+        <div key={g.id}>
+          {g.id !== "home" && (
+            <p className="mb-1.5 px-3 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-navy-muted/80">{g.label}</p>
+          )}
+          <ul className="space-y-1">
+            {g.items.map((item) => {
+              const active = item.to === "/" ? pathname === "/" : pathname === item.to || pathname.startsWith(`${item.to}/`);
+              const Icon = item.icon;
+              return (
+                <li key={item.id}>
+                  <Link
+                    to={item.to}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[0.95rem] font-bold transition-colors focus-visible:ring-[3px] focus-visible:ring-sidebar-ring focus-visible:outline-none",
+                      active
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow"
+                        : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                    )}
+                  >
+                    <Icon className="size-5 shrink-0" aria-hidden />
+                    <span className="min-w-0 truncate">{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -92,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Menu className="size-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[85vw] max-w-sm border-sidebar-border bg-sidebar p-4 text-sidebar-foreground">
+          <SheetContent side="left" className="w-[85vw] max-w-sm overflow-y-auto border-sidebar-border bg-sidebar p-4 text-sidebar-foreground">
             <SheetHeader className="mb-4 text-left">
               <SheetTitle className="text-navy-foreground">Menu</SheetTitle>
               <SheetDescription className="text-navy-muted">Go to any part of I’m Ready.</SheetDescription>

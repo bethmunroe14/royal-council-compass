@@ -27,6 +27,9 @@ export function summarizeData(d: AppData): string {
     `${d.reminders.length} reminders`,
     `${d.opportunities.length} saved opportunities`,
     `${chats} chat messages`,
+    `${d.custom.personas.length} added Council members`,
+    `${d.custom.apps.length} custom apps`,
+    `${d.featureIdeas.length} feature ideas`,
   ].join(", ");
 }
 

@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { IMAGE_DATA_URL_RE, MAX_IMAGE_DATA_URL_LENGTH, safeExternalUrl } from "./urls";
 
 /** Bump when the stored shape changes, and add a migration in storage.ts. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const PRIORITIES = ["low", "medium", "high"] as const;
 export const TASK_CATEGORIES = [
@@ -29,6 +30,17 @@ export const OPPORTUNITY_STATUSES = [
   "Offer",
   "Closed",
 ] as const;
+export const IDEA_STATUSES = ["idea", "planned", "in-progress", "done"] as const;
+export const APP_STATUSES = ["not-connected", "link-only", "wish-list"] as const;
+export const PERSONA_TONES = ["turquoise", "purple", "pink", "green", "yellow", "gold", "silver"] as const;
+export const BUILT_IN_REMINDER_TYPES = [
+  { id: "general", name: "General", emoji: "🔔" },
+  { id: "appointment", name: "Appointment", emoji: "📅" },
+  { id: "medication", name: "Medication", emoji: "💊" },
+  { id: "bill", name: "Bill", emoji: "🧾" },
+  { id: "call", name: "Call someone", emoji: "📞" },
+  { id: "birthday", name: "Birthday", emoji: "🎂" },
+] as const;
 export const CURRENCIES = ["CAD", "USD", "EUR", "GBP", "AUD", "NZD", "MXN", "INR", "JPY"] as const;
 export const TEXT_SCALES = [100, 112.5, 125, 150] as const;
 
@@ -42,7 +54,8 @@ export const taskSchema = z.object({
   notes: z.string().max(5000).catch(""),
   dueDate: isoDate.nullable().catch(null),
   priority: z.enum(PRIORITIES).catch("medium"),
-  category: z.enum(TASK_CATEGORIES).catch("Other"),
+  /** Built-in or owner-added category; unknown names fall back to "Other" in storage.normalizeData. */
+  category: z.string().trim().min(1).max(40).catch("Other"),
   completed: z.boolean().catch(false),
   createdAt: timestamp,
   completedAt: z.string().nullable().catch(null),
@@ -67,6 +80,7 @@ export const reminderSchema = z.object({
   done: z.boolean().catch(false),
   createdAt: timestamp,
   notifiedAt: z.string().nullable().catch(null),
+  type: z.string().max(80).catch("general"),
 });
 
 export const opportunitySchema = z.object({
@@ -85,6 +99,78 @@ export const chatMessageSchema = z.object({
   personaId: z.string().nullable().catch(null),
   text: z.string().max(10000),
   createdAt: timestamp,
+});
+
+const shortText = (max: number) => z.string().trim().max(max).catch("");
+const emoji = z.string().trim().min(1).max(16).catch("✨");
+const safeUrl = z
+  .string()
+  .max(2000)
+  .transform((v) => safeExternalUrl(v) ?? "")
+  .catch("");
+
+export const customPersonaSchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().trim().min(1).max(60),
+  emoji,
+  imageDataUrl: z
+    .string()
+    .max(MAX_IMAGE_DATA_URL_LENGTH)
+    .regex(IMAGE_DATA_URL_RE)
+    .nullable()
+    .catch(null),
+  tone: z.enum(PERSONA_TONES).catch("turquoise"),
+  specialty: z.string().trim().min(1).max(80),
+  tagline: shortText(140),
+  personality: shortText(600),
+  description: shortText(2000),
+  skills: z.array(z.string().trim().min(1).max(60)).max(12).catch([]),
+  greeting: shortText(300),
+  createdAt: timestamp,
+});
+
+export const customAppSchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().trim().min(1).max(80),
+  category: z.string().trim().max(40).catch("Other"),
+  icon: emoji,
+  url: safeUrl,
+  notes: shortText(2000),
+  status: z.enum(APP_STATUSES).catch("not-connected"),
+  createdAt: timestamp,
+});
+
+export const taskTemplateSchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(300),
+  notes: shortText(5000),
+  priority: z.enum(PRIORITIES).catch("medium"),
+  category: z.string().trim().min(1).max(40).catch("Other"),
+  dueInDays: z.number().int().min(0).max(365).nullable().catch(null),
+});
+
+export const reminderTypeSchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().trim().min(1).max(40),
+  emoji,
+});
+
+export const shortcutSchema = z.object({
+  id: z.string().min(1).max(80),
+  label: z.string().trim().min(1).max(40),
+  kind: z.enum(["module", "url"]),
+  /** Module id from src/config/modules.ts, or an http(s) URL. */
+  target: z.string().trim().min(1).max(2000),
+});
+
+export const featureIdeaSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().trim().min(1).max(200),
+  details: shortText(5000),
+  status: z.enum(IDEA_STATUSES).catch("idea"),
+  createdAt: timestamp,
+  updatedAt: timestamp,
 });
 
 export const settingsSchema = z.object({
@@ -106,12 +192,51 @@ export type OpportunityStatus = (typeof OPPORTUNITY_STATUSES)[number];
 export type Currency = (typeof CURRENCIES)[number];
 export type TextScale = (typeof TEXT_SCALES)[number];
 
+export type IdeaStatus = (typeof IDEA_STATUSES)[number];
+export type AppStatus = (typeof APP_STATUSES)[number];
+export type PersonaTone = (typeof PERSONA_TONES)[number];
 export type Task = z.infer<typeof taskSchema>;
+export type CustomPersona = z.infer<typeof customPersonaSchema>;
+export type CustomApp = z.infer<typeof customAppSchema>;
+export type TaskTemplate = z.infer<typeof taskTemplateSchema>;
+export type ReminderType = z.infer<typeof reminderTypeSchema>;
+export type Shortcut = z.infer<typeof shortcutSchema>;
+export type FeatureIdea = z.infer<typeof featureIdeaSchema>;
 export type Bill = z.infer<typeof billSchema>;
 export type Reminder = z.infer<typeof reminderSchema>;
 export type Opportunity = z.infer<typeof opportunitySchema>;
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
+
+/** Everything the owner adds to extend I’m Ready. */
+export interface Customization {
+  personas: CustomPersona[];
+  /** Display order of Council member ids (built-in and custom). Missing ids go to the end. */
+  councilOrder: string[];
+  /** Council member ids that are archived (hidden from the roster, never deleted for built-ins). */
+  councilArchived: string[];
+  apps: CustomApp[];
+  taskCategories: string[];
+  taskTemplates: TaskTemplate[];
+  reminderTypes: ReminderType[];
+  shortcuts: Shortcut[];
+  /** Module ids hidden from the main menu. */
+  hiddenModules: string[];
+}
+
+export function createDefaultCustomization(): Customization {
+  return {
+    personas: [],
+    councilOrder: [],
+    councilArchived: [],
+    apps: [],
+    taskCategories: [],
+    taskTemplates: [],
+    reminderTypes: [],
+    shortcuts: [],
+    hiddenModules: [],
+  };
+}
 
 export interface AppData {
   tasks: Task[];
@@ -121,6 +246,8 @@ export interface AppData {
   chats: Record<string, ChatMessage[]>;
   guardianChecklist: Record<string, boolean>;
   settings: Settings;
+  custom: Customization;
+  featureIdeas: FeatureIdea[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -141,5 +268,7 @@ export function createDefaultData(): AppData {
     chats: {},
     guardianChecklist: {},
     settings: { ...DEFAULT_SETTINGS },
+    custom: createDefaultCustomization(),
+    featureIdeas: [],
   };
 }

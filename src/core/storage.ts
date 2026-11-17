@@ -3,13 +3,23 @@ import {
   billSchema,
   chatMessageSchema,
   createDefaultData,
+  customAppSchema,
+  customPersonaSchema,
+  featureIdeaSchema,
+  reminderTypeSchema,
+  shortcutSchema,
+  taskTemplateSchema,
+  TASK_CATEGORIES,
+  BUILT_IN_REMINDER_TYPES,
   opportunitySchema,
   reminderSchema,
   settingsSchema,
   taskSchema,
   DEFAULT_SETTINGS,
   type AppData,
+  type Customization,
 } from "./schema";
+import { PERSONAS } from "@/features/council/personas";
 import type { ZodTypeAny } from "zod";
 
 export const STORAGE_KEY = "im-ready:data";
@@ -49,6 +59,8 @@ type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 const migrations: Record<number, Migration> = {
   // v0 = unversioned bare object (early prototypes). Shape is compatible with v1.
   0: (d) => d,
+  // v1 -> v2 adds `custom` and `featureIdeas`; missing fields are filled with defaults by normalizeData.
+  1: (d) => d,
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -79,13 +91,100 @@ function parseList<T>(
   return out;
 }
 
+function parseNameList(value: unknown, label: string, issues: string[], max = 40, limit = 200): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    issues.push(`${label}: saved value was not a list and could not be read.`);
+    return [];
+  }
+  const seen = new Set<string>();
+  const out: string[] = [];
+  let dropped = 0;
+  for (const v of value) {
+    if (typeof v !== "string" || !v.trim() || v.trim().length > max) {
+      dropped++;
+      continue;
+    }
+    const k = v.trim().toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(v.trim());
+  }
+  if (dropped > 0) issues.push(`${label}: ${dropped} item${dropped === 1 ? "" : "s"} could not be read.`);
+  return out.slice(0, limit);
+}
+
+function uniqueById<T extends { id: string }>(list: T[], label: string, issues: string[], reserved: Set<string> = new Set()): T[] {
+  const seen = new Set<string>(reserved);
+  const out: T[] = [];
+  let dupes = 0;
+  for (const item of list) {
+    if (seen.has(item.id)) {
+      dupes++;
+      continue;
+    }
+    seen.add(item.id);
+    out.push(item);
+  }
+  if (dupes > 0) issues.push(`${label}: ${dupes} duplicate item${dupes === 1 ? "" : "s"} skipped.`);
+  return out;
+}
+
+const BUILT_IN_PERSONA_IDS = new Set(PERSONAS.map((p) => p.id));
+
+export function normalizeCustomization(input: unknown, issues: string[]): Customization {
+  const c = createDefaultData().custom;
+  if (input === undefined) return c;
+  if (!isRecord(input)) {
+    issues.push("Customizations: saved value could not be read.");
+    return c;
+  }
+  c.personas = uniqueById(
+    parseList(input["personas"], customPersonaSchema, "Added Council members", issues),
+    "Added Council members",
+    issues,
+    BUILT_IN_PERSONA_IDS,
+  );
+  c.councilOrder = parseNameList(input["councilOrder"], "Council order", issues, 80, 1000);
+  c.councilArchived = parseNameList(input["councilArchived"], "Archived Council members", issues, 80, 1000);
+  c.apps = uniqueById(parseList(input["apps"], customAppSchema, "Custom apps", issues), "Custom apps", issues);
+  c.taskCategories = parseNameList(input["taskCategories"], "Task categories", issues).filter(
+    (n) => !(TASK_CATEGORIES as readonly string[]).some((b) => b.toLowerCase() === n.toLowerCase()),
+  );
+  c.taskTemplates = uniqueById(parseList(input["taskTemplates"], taskTemplateSchema, "Task templates", issues), "Task templates", issues);
+  c.reminderTypes = uniqueById(
+    parseList(input["reminderTypes"], reminderTypeSchema, "Reminder types", issues),
+    "Reminder types",
+    issues,
+    new Set(BUILT_IN_REMINDER_TYPES.map((t) => t.id)),
+  );
+  c.shortcuts = uniqueById(parseList(input["shortcuts"], shortcutSchema, "Dashboard shortcuts", issues), "Dashboard shortcuts", issues);
+  c.hiddenModules = parseNameList(input["hiddenModules"], "Hidden menu items", issues, 80);
+
+  // Templates must point at a known category.
+  const cats = new Set([...TASK_CATEGORIES, ...c.taskCategories].map((x) => x.toLowerCase()));
+  c.taskTemplates = c.taskTemplates.map((t) => (cats.has(t.category.toLowerCase()) ? t : { ...t, category: "Other" }));
+  return c;
+}
+
 /** Normalise any object into valid AppData, collecting human-readable issues. */
 export function normalizeData(input: Record<string, unknown>): { data: AppData; issues: string[] } {
   const issues: string[] = [];
   const data = createDefaultData();
-  data.tasks = parseList(input["tasks"], taskSchema, "Tasks", issues);
+  data.custom = normalizeCustomization(input["custom"], issues);
+  const knownCategories = new Map(
+    [...TASK_CATEGORIES, ...data.custom.taskCategories].map((c) => [c.toLowerCase(), c] as const),
+  );
+  data.tasks = parseList<AppData["tasks"][number]>(input["tasks"], taskSchema, "Tasks", issues).map((t) => ({
+    ...t,
+    category: knownCategories.get(t.category.toLowerCase()) ?? "Other",
+  }));
+  data.featureIdeas = uniqueById(parseList(input["featureIdeas"], featureIdeaSchema, "Feature ideas", issues), "Feature ideas", issues);
   data.bills = parseList(input["bills"], billSchema, "Bills", issues);
-  data.reminders = parseList(input["reminders"], reminderSchema, "Reminders", issues);
+  const knownTypes = new Set([...BUILT_IN_REMINDER_TYPES.map((t) => t.id), ...data.custom.reminderTypes.map((t) => t.id)]);
+  data.reminders = parseList<AppData["reminders"][number]>(input["reminders"], reminderSchema, "Reminders", issues).map((r) =>
+    knownTypes.has(r.type) ? r : { ...r, type: "general" },
+  );
   data.opportunities = parseList(input["opportunities"], opportunitySchema, "Saved opportunities", issues);
 
   const rawChats = input["chats"];
