@@ -24,6 +24,7 @@ const rem = (o: Partial<Reminder>): Reminder => ({
   done: false,
   createdAt: "",
   notifiedAt: null,
+  type: "general",
   ...o,
 });
 

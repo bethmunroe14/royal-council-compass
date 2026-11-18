@@ -3,8 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { HardDrive, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { visibleModuleGroups } from "@/config/modules";
-import { useAppData } from "@/state/app-data";
+import { moduleGroups } from "@/config/modules";
 import { cn } from "@/lib/utils";
 import { Mascot } from "./Mascot";
 import { DataStatusBanner } from "./DataStatusBanner";
@@ -22,8 +21,7 @@ function Wordmark() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { data } = useAppData();
-  const groups = visibleModuleGroups(data.custom.hiddenModules);
+  const groups = moduleGroups();
   return (
     <div className="space-y-5">
       {groups.map((g) => (

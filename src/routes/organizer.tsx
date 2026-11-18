@@ -14,7 +14,8 @@ import { NativeSelect } from "@/components/app/fields";
 import { TaskDialog } from "@/features/organizer/TaskDialog";
 import { useAppData, useNow } from "@/state/app-data";
 import { DEFAULT_TASK_FILTERS, filterTasks, sortTasks, taskDueStatus, type TaskFilters, type TaskStatusFilter } from "@/core/tasks";
-import { PRIORITIES, TASK_CATEGORIES, type Priority, type Task, type TaskCategory } from "@/core/schema";
+import { PRIORITIES, type Priority, type Task } from "@/core/schema";
+import { allTaskCategories } from "@/core/custom";
 import { daysUntil, formatDate, relativeDays } from "@/core/dates";
 import { removeById, upsertById } from "@/core/collections";
 import { cn } from "@/lib/utils";
@@ -157,9 +158,9 @@ function TaskList({ onNew, onEdit }: { onNew: () => void; onEdit: (t: Task) => v
           <label htmlFor="task-cat" className="sr-only">
             Category
           </label>
-          <NativeSelect id="task-cat" value={filters.category} onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value as TaskCategory | "all" }))}>
+          <NativeSelect id="task-cat" value={filters.category} onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}>
             <option value="all">All categories</option>
-            {TASK_CATEGORIES.map((c) => (
+            {allTaskCategories(data.custom.taskCategories).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </NativeSelect>

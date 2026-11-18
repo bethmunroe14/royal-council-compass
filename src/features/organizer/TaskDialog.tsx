@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, NativeSelect, inputClass } from "@/components/app/fields";
-import { PRIORITIES, TASK_CATEGORIES, type Priority, type Task, type TaskCategory } from "@/core/schema";
+import { PRIORITIES, type Priority, type Task } from "@/core/schema";
+import { allTaskCategories, taskFromTemplate } from "@/core/custom";
 import { createId } from "@/core/ids";
+import { useAppData } from "@/state/app-data";
 
 interface Props {
   open: boolean;
@@ -15,11 +17,15 @@ interface Props {
 }
 
 export function TaskDialog({ open, onOpenChange, task, onSave }: Props) {
+  const { data } = useAppData();
+  const categories = allTaskCategories(data.custom.taskCategories);
+  const templates = data.custom.taskTemplates;
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
-  const [category, setCategory] = useState<TaskCategory>("Personal");
+  const [category, setCategory] = useState("Personal");
+  const [templateId, setTemplateId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -29,8 +35,21 @@ export function TaskDialog({ open, onOpenChange, task, onSave }: Props) {
     setDueDate(task?.dueDate ?? "");
     setPriority(task?.priority ?? "medium");
     setCategory(task?.category ?? "Personal");
+    setTemplateId("");
     setErrors({});
   }, [open, task]);
+
+  const applyTemplate = (id: string) => {
+    setTemplateId(id);
+    const tpl = templates.find((t) => t.id === id);
+    if (!tpl) return;
+    const draft = taskFromTemplate(tpl, new Date());
+    setTitle(draft.title);
+    setNotes(draft.notes);
+    setPriority(draft.priority);
+    setCategory(draft.category);
+    setDueDate(draft.dueDate ?? "");
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -46,7 +65,7 @@ export function TaskDialog({ open, onOpenChange, task, onSave }: Props) {
       notes: notes.trim(),
       dueDate: dueDate || null,
       priority,
-      category,
+      category: categories.includes(category) ? category : "Other",
       completed: task?.completed ?? false,
       createdAt: task?.createdAt ?? new Date().toISOString(),
       completedAt: task?.completedAt ?? null,
@@ -62,8 +81,22 @@ export function TaskDialog({ open, onOpenChange, task, onSave }: Props) {
           <DialogDescription>Saved in this browser on this device.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4" noValidate>
+          {!task && templates.length > 0 && (
+            <Field label="Start from a template" hint="Optional — fills in the form for you.">
+              {(p) => (
+                <NativeSelect {...p} value={templateId} onChange={(e) => applyTemplate(e.target.value)}>
+                  <option value="">No template</option>
+                  {templates.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </Field>
+          )}
           <Field label="Task" required error={errors["title"]}>
-            {(p) => <Input {...p} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} autoFocus />}
+            {(p) => <Input {...p} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} maxLength={300} autoFocus />}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Due date" hint="Optional" error={errors["dueDate"]}>
@@ -81,10 +114,10 @@ export function TaskDialog({ open, onOpenChange, task, onSave }: Props) {
               )}
             </Field>
           </div>
-          <Field label="Category">
+          <Field label="Category" hint="Add your own categories in Customize.">
             {(p) => (
-              <NativeSelect {...p} value={category} onChange={(e) => setCategory(e.target.value as TaskCategory)}>
-                {TASK_CATEGORIES.map((c) => (
+              <NativeSelect {...p} value={category} onChange={(e) => setCategory(e.target.value)}>
+                {categories.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </NativeSelect>

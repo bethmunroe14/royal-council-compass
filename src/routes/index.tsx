@@ -22,7 +22,7 @@ import { DataGate } from "@/components/app/DataGate";
 import { PersonaAvatar } from "@/components/app/PersonaAvatar";
 import { useAppData, useNow } from "@/state/app-data";
 import { PERSONAS } from "@/features/council/personas";
-import { NAV_ITEMS } from "@/config/navigation";
+import { MODULES } from "@/config/modules";
 import { billStatus, billTotals } from "@/core/bills";
 import { taskDueStatus } from "@/core/tasks";
 import { reminderStatus } from "@/core/reminders";
@@ -49,18 +49,6 @@ export const Route = createFileRoute("/")({
 });
 
 const FEATURED = ["cat-detective", "koi-fish-detective", "golden-retriever-detective", "hamster", "capybara", "dragon"];
-
-const SECTION_BLURBS: Record<string, string> = {
-  "/council": "24 detective personas, demo chat",
-  "/organizer": "Tasks, priorities and due dates",
-  "/bills": "Track bills in CAD or your currency",
-  "/reminders": "Due-soon and overdue at a glance",
-  "/work": "Save opportunities you find",
-  "/apps": "Integrations — none connected yet",
-  "/guardian": "Safe device & network checklist",
-  "/settings": "Text size, motion, contrast, data",
-  "/help": "How your data is stored, backups",
-};
 
 function greeting(now: Date) {
   const h = now.getHours();
@@ -124,11 +112,11 @@ function Home() {
             <h2 id="council-preview" className="text-2xl font-semibold">
               Your Royal AI Council
             </h2>
-            <p className="text-muted-foreground">Persona guides with a specialty each — demo chat for now.</p>
+            <p className="text-muted-foreground">Persona guides with a specialty each — demo chat, no live AI.</p>
           </div>
           <Button variant="outline" asChild>
             <Link to="/council">
-              See all 24 <ArrowRight />
+              See the whole Council <ArrowRight />
             </Link>
           </Button>
         </div>
@@ -161,17 +149,17 @@ function Home() {
           Everything in I’m Ready
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {NAV_ITEMS.filter((n) => n.to !== "/").map((n) => {
+          {MODULES.filter((n) => n.to !== "/").map((n) => {
             const Icon = n.icon;
             return (
-              <li key={n.to}>
+              <li key={n.id}>
                 <Link to={n.to} className="surface-card group flex h-full items-start gap-4 p-5 hover:border-turquoise">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy text-turquoise">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span>
                     <span className="block font-display font-semibold group-hover:underline">{n.label}</span>
-                    <span className="block text-sm text-muted-foreground">{SECTION_BLURBS[n.to]}</span>
+                    <span className="block text-sm text-muted-foreground">{n.blurb}</span>
                   </span>
                 </Link>
               </li>

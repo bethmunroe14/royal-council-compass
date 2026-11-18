@@ -52,7 +52,7 @@ export interface AppModule {
   blurb: string;
   icon: LucideIcon;
   group: ModuleGroup;
-  /** Core modules can't be hidden from the menu, so the owner can always get back. */
+  /** Core modules anchor navigation (home, customize, settings, help). */
   core?: boolean;
 }
 
@@ -75,11 +75,13 @@ export function getModule(id: string): AppModule | undefined {
   return MODULES.find((m) => m.id === id);
 }
 
-/** Modules shown in the menu, grouped, honouring the owner's hidden list (core modules always show). */
-export function visibleModuleGroups(hidden: string[]) {
-  const h = new Set(hidden);
+/**
+ * Modules shown in the menu, grouped. The layout is the same for everyone by design:
+ * personalization applies to AI assistance (the Council), never to the app's structure.
+ */
+export function moduleGroups() {
   return MODULE_GROUPS.map((g) => ({
     ...g,
-    items: MODULES.filter((m) => m.group === g.id && (m.core || !h.has(m.id))),
+    items: MODULES.filter((m) => m.group === g.id),
   })).filter((g) => g.items.length > 0);
 }

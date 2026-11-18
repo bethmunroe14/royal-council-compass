@@ -8,7 +8,9 @@ import { NativeSelect } from "@/components/app/fields";
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
 import { DataGate } from "@/components/app/DataGate";
 import { PersonaAvatar, TONE_CLASSES } from "@/components/app/PersonaAvatar";
-import { PERSONAS, getPersona, type Persona } from "@/features/council/personas";
+import { getPersona, type Persona } from "@/features/council/personas";
+import { CUSTOM_PERSONA_PREFIX, type CouncilMember } from "@/features/council/roster";
+import { useCouncil } from "@/state/council";
 import { generateDemoReply, generateHandoffReply, type DemoReply } from "@/features/council/replies";
 import { useAppData } from "@/state/app-data";
 import { createId } from "@/core/ids";
@@ -17,9 +19,9 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/council/$personaId")({
   loader: ({ params }) => {
-    const persona = getPersona(params.personaId);
-    if (!persona) throw notFound();
-    return { personaId: persona.id };
+    // Owner-added members live in this browser only, so they are resolved in the component.
+    if (!getPersona(params.personaId) && !params.personaId.startsWith(CUSTOM_PERSONA_PREFIX)) throw notFound();
+    return { personaId: params.personaId };
   },
   head: ({ loaderData }) => {
     const p = loaderData ? getPersona(loaderData.personaId) : undefined;
@@ -54,9 +56,31 @@ const QUICK_PROMPTS = [
   "I’m feeling stressed",
 ];
 
+function MissingMember() {
+  return (
+    <div className="py-12 text-center">
+      <h1 className="text-2xl font-semibold">That Council member isn’t on the roster</h1>
+      <p className="mt-2 text-muted-foreground">Members you add are saved in this browser only.</p>
+      <Button asChild className="mt-6">
+        <Link to="/council">Back to the Council</Link>
+      </Button>
+    </div>
+  );
+}
+
 function PersonaPage() {
   const { personaId } = Route.useLoaderData();
-  const persona = getPersona(personaId)!;
+  return (
+    <DataGate>
+      <PersonaView personaId={personaId} />
+    </DataGate>
+  );
+}
+
+function PersonaView({ personaId }: { personaId: string }) {
+  const council = useCouncil();
+  const persona = council.get(personaId);
+  if (!persona) return <MissingMember />;
   const t = TONE_CLASSES[persona.tone];
 
   return (
@@ -73,8 +97,17 @@ function PersonaPage() {
           </h1>
           <p className={cn("font-bold", t.text)}>{persona.specialty}</p>
           <p className="mt-2 text-sm italic text-muted-foreground">“{persona.tagline}”</p>
+          {persona.archived && (
+            <p className="mt-3 rounded-xl bg-muted p-2 text-sm font-bold text-muted-foreground">Archived — restore in Customize to show on the roster.</p>
+          )}
           <h2 className="mt-5 text-sm font-bold uppercase tracking-wider text-muted-foreground">Personality</h2>
           <p className="mt-1 text-sm">{persona.personality}</p>
+          {persona.description && (
+            <>
+              <h2 className="mt-5 text-sm font-bold uppercase tracking-wider text-muted-foreground">About</h2>
+              <p className="mt-1 whitespace-pre-wrap text-sm">{persona.description}</p>
+            </>
+          )}
           <h2 className="mt-5 text-sm font-bold uppercase tracking-wider text-muted-foreground">Skills</h2>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {persona.skills.map((s) => (
@@ -96,16 +129,15 @@ function PersonaPage() {
           )}
         </aside>
 
-        <DataGate>
-          <ChatPanel key={persona.id} persona={persona} />
-        </DataGate>
+        <ChatPanel key={persona.id} persona={persona} />
       </div>
     </div>
   );
 }
 
-function ChatPanel({ persona }: { persona: Persona }) {
+function ChatPanel({ persona }: { persona: CouncilMember }) {
   const { data, update } = useAppData();
+  const council = useCouncil();
   const messages = data.chats[persona.id] ?? [];
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +182,7 @@ function ChatPanel({ persona }: { persona: Persona }) {
   };
 
   const invite = (id: string) => {
-    const helper = getPersona(id);
+    const helper = council.get(id);
     if (!helper) return;
     const lastUser = [...messages].reverse().find((m) => m.role === "user")?.text;
     const now = new Date().toISOString();
@@ -167,7 +199,7 @@ function ChatPanel({ persona }: { persona: Persona }) {
     setLastReply(null);
   };
 
-  const helper = helperId ? getPersona(helperId) : undefined;
+  const helper = helperId ? council.get(helperId) : undefined;
 
   return (
     <section aria-labelledby="chat-title" className="surface-card flex min-h-[560px] flex-col overflow-hidden">
@@ -222,7 +254,7 @@ function ChatPanel({ persona }: { persona: Persona }) {
               {m.text}
             </p>
           ) : (
-            <Bubble key={m.id} persona={getPersona(m.personaId ?? "") ?? persona} text={m.text} />
+            <Bubble key={m.id} persona={council.get(m.personaId ?? "") ?? persona} text={m.text} />
           ),
         )}
       </div>
@@ -300,7 +332,7 @@ function ChatPanel({ persona }: { persona: Persona }) {
             </label>
             <NativeSelect id="helper-select" value={helperId} onChange={(e) => setHelperId(e.target.value)}>
               <option value="">Choose a member…</option>
-              {PERSONAS.filter((p) => p.id !== persona.id).map((p) => (
+              {council.active.filter((p) => p.id !== persona.id).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} — {p.specialty}
                 </option>
@@ -323,7 +355,7 @@ function ChatPanel({ persona }: { persona: Persona }) {
   );
 }
 
-function Bubble({ persona, text }: { persona: Persona; text: string }) {
+function Bubble({ persona, text }: { persona: Persona & { imageDataUrl?: string | null | undefined }; text: string }) {
   return (
     <div className="flex items-start gap-3">
       <PersonaAvatar persona={persona} size="sm" />
