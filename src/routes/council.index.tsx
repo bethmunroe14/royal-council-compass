@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Search, SlidersHorizontal, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, Search, SlidersHorizontal, Sparkles, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -44,6 +44,11 @@ function CouncilPage() {
         actions={
           <>
             <Button asChild>
+              <Link to="/council/meeting">
+                <Users /> Council meeting
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
               <Link to="/customize" hash="council">
                 <UserPlus /> Add a member
               </Link>

@@ -50,6 +50,15 @@ const COMMON_SERVICES = [
   { name: "Text messages", icon: "💬" },
   { name: "Job boards", icon: "💼" },
   { name: "Live AI models", icon: "🤖" },
+  { name: "Amazon Alexa / Echo", icon: "🔊" },
+];
+
+/** What a real Alexa/Echo connection would need. Planning only — nothing here is set up. */
+const ALEXA_NEEDS = [
+  "An Alexa Skill registered by the owner in Amazon’s developer console.",
+  "An always-on online service that answers Alexa’s requests (this free, browser-only version has none).",
+  "Secure accounts and “account linking” so Alexa can reach only your own information.",
+  "Amazon’s certification review before the skill can be used by other people.",
 ];
 
 function AppsPage() {
@@ -105,6 +114,26 @@ function AppsPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="alexa-title" className="surface-card mt-10 space-y-3 p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-3xl" aria-hidden>🔊</span>
+          <h2 id="alexa-title" className="flex-1 text-xl font-semibold">Alexa & Echo centre</h2>
+          <Badge variant="muted">Not connected</Badge>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          I’m Ready can’t talk to Alexa or Echo devices yet. You can’t ask Alexa about your tasks, bills or reminders,
+          and I’m Ready can’t send anything to your Echo. A real connection would need:
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {ALEXA_NEEDS.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+        <p className="text-sm text-muted-foreground">
+          Until then, you can add an “Alexa” card above as a reminder or link to the Alexa website.
+        </p>
       </section>
 
       <AppDialog

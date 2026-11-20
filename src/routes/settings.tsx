@@ -11,6 +11,7 @@ import { DataGate } from "@/components/app/DataGate";
 import { BackupControls } from "@/components/app/BackupControls";
 import { NotificationToggle } from "@/components/app/NotificationToggle";
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
+import { StorageUsage } from "@/components/app/StorageUsage";
 import { Field, NativeSelect, inputClass } from "@/components/app/fields";
 import { useAppData } from "@/state/app-data";
 import { CURRENCIES, TEXT_SCALES, type Currency, type Settings as AppSettings, type TextScale } from "@/core/schema";
@@ -62,6 +63,7 @@ function SettingsPage() {
             </p>
             <BackupControls />
           </section>
+          <StorageUsage />
           <ClearDataSection />
         </div>
       </DataGate>

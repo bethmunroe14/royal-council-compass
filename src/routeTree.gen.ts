@@ -22,6 +22,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as CouncilIndexRouteImport } from './routes/council.index'
 import { Route as CouncilPersonaIdRouteImport } from './routes/council.$personaId'
+import { Route as CouncilMeetingRouteImport } from './routes/council.meeting'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const CouncilPersonaIdRoute = CouncilPersonaIdRouteImport.update({
   path: '/council/$personaId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CouncilMeetingRoute = CouncilMeetingRouteImport.update({
+  id: '/council/meeting',
+  path: '/council/meeting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/work': typeof WorkRoute
   '/council/$personaId': typeof CouncilPersonaIdRoute
+  '/council/meeting': typeof CouncilMeetingRoute
   '/council/': typeof CouncilIndexRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/work': typeof WorkRoute
   '/council/$personaId': typeof CouncilPersonaIdRoute
+  '/council/meeting': typeof CouncilMeetingRoute
   '/council': typeof CouncilIndexRoute
 }
 export interface FileRoutesById {
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/work': typeof WorkRoute
   '/council/$personaId': typeof CouncilPersonaIdRoute
+  '/council/meeting': typeof CouncilMeetingRoute
   '/council/': typeof CouncilIndexRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/work'
     | '/council/$personaId'
+    | '/council/meeting'
     | '/council/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/work'
     | '/council/$personaId'
+    | '/council/meeting'
     | '/council'
   id:
     | '__root__'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/work'
     | '/council/$personaId'
+    | '/council/meeting'
     | '/council/'
   fileRoutesById: FileRoutesById
 }
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   WorkRoute: typeof WorkRoute
   CouncilPersonaIdRoute: typeof CouncilPersonaIdRoute
+  CouncilMeetingRoute: typeof CouncilMeetingRoute
   CouncilIndexRoute: typeof CouncilIndexRoute
 }
 
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CouncilPersonaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/council/meeting': {
+      id: '/council/meeting'
+      path: '/council/meeting'
+      fullPath: '/council/meeting'
+      preLoaderRoute: typeof CouncilMeetingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   WorkRoute: WorkRoute,
   CouncilPersonaIdRoute: CouncilPersonaIdRoute,
+  CouncilMeetingRoute: CouncilMeetingRoute,
   CouncilIndexRoute: CouncilIndexRoute,
 }
 export const routeTree = rootRouteImport
