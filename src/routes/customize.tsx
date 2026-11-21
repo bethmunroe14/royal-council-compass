@@ -12,6 +12,8 @@ import { ReorderButtons } from "@/components/app/ReorderButtons";
 import { PersonaAvatar } from "@/components/app/PersonaAvatar";
 import { Field, inputClass } from "@/components/app/fields";
 import { PersonaDialog } from "@/features/council/PersonaDialog";
+import { TemplatesSection } from "@/features/customize/TemplatesSection";
+import { ShortcutsSection } from "@/features/customize/ShortcutsSection";
 import {
   archiveCouncilMember,
   deleteCustomMember,
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/customize")({
   head: () => ({
     meta: [
       { title: "Customize I’m Ready — I’m Ready" },
-      { name: "description", content: "Add, edit, reorder, archive and restore Council members, and add task categories and reminder types." },
+      { name: "description", content: "Add, edit, reorder, archive and restore Council members, and add task categories, task templates, reminder types and home shortcuts." },
       { property: "og:title", content: "Customize I’m Ready — I’m Ready" },
       { property: "og:description", content: "Add Council members, task categories and reminder types — saved in your browser." },
       { property: "og:type", content: "website" },
@@ -47,13 +49,15 @@ function CustomizePage() {
         icon={SlidersHorizontal}
         eyebrow="Customize I’m Ready"
         title="Add to I’m Ready"
-        description="Add your own Council members, task categories and reminder types. The menu and layout stay the same for everyone."
+        description="Add your own Council members, task categories, templates, reminder types and home shortcuts. The menu and layout stay the same for everyone."
       />
       <nav aria-label="Customize sections" className="mb-8 flex flex-wrap gap-2">
         {[
           ["council", "Council members"],
           ["categories", "Task categories"],
+          ["templates", "Task templates"],
           ["reminder-types", "Reminder types"],
+          ["shortcuts", "Shortcuts"],
           ["more", "Apps, ideas & more"],
         ].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-full border bg-card px-4 font-bold hover:border-primary">
@@ -65,7 +69,9 @@ function CustomizePage() {
         <div className="space-y-12">
           <CouncilSection />
           <CategoriesSection />
+          <TemplatesSection />
           <ReminderTypesSection />
+          <ShortcutsSection />
           <MoreSection />
         </div>
       </DataGate>
@@ -341,10 +347,6 @@ function MoreSection() {
           <p className="font-bold">Feature ideas</p>
           <p className="text-sm text-muted-foreground">Your personal wish list with Idea / Planned / In progress / Done.</p>
           <Link to="/ideas" className="mt-2 inline-flex min-h-11 items-center font-bold text-teal-ink hover:underline">Go to Feature Ideas</Link>
-        </li>
-        <li className="rounded-2xl border border-dashed bg-card/60 p-4 sm:col-span-2">
-          <p className="font-bold">Task templates and dashboard shortcuts</p>
-          <p className="text-sm text-muted-foreground">Not built yet. Your saved data already has room for them, so they can be added later without losing anything.</p>
         </li>
       </ul>
     </section>
