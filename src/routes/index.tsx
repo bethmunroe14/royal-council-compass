@@ -6,10 +6,13 @@ import {
   Briefcase,
   CalendarClock,
   CheckCircle2,
+  ExternalLink,
   ListChecks,
   Plus,
   Receipt,
+  SlidersHorizontal,
   Sparkles,
+  Target,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,7 +25,8 @@ import { DataGate } from "@/components/app/DataGate";
 import { PersonaAvatar } from "@/components/app/PersonaAvatar";
 import { useAppData, useNow } from "@/state/app-data";
 import { PERSONAS } from "@/features/council/personas";
-import { MODULES } from "@/config/modules";
+import { MODULES, getModule } from "@/config/modules";
+import { safeExternalUrl } from "@/core/urls";
 import { billStatus, billTotals } from "@/core/bills";
 import { taskDueStatus } from "@/core/tasks";
 import { reminderStatus } from "@/core/reminders";
@@ -190,6 +194,7 @@ function Dashboard() {
 
   const openTasks = data.tasks.filter((t) => !t.completed);
   const overdueTasks = openTasks.filter((t) => taskDueStatus(t, now) === "overdue").length;
+  const activeGoals = data.goals.filter((g) => g.status === "active");
   const totals = billTotals(data.bills, now);
   const remSoon = data.reminders.filter((r) => ["overdue", "due-soon"].includes(reminderStatus(r, now)));
 
@@ -247,8 +252,41 @@ function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {data.custom.shortcuts.length > 0 && (
+        <section aria-labelledby="shortcuts-home-title" className="surface-card p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="shortcuts-home-title" className="text-lg font-semibold">Your shortcuts</h2>
+            <Link to="/customize" hash="shortcuts" className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-ink hover:underline">
+              <SlidersHorizontal className="size-4" aria-hidden /> Edit shortcuts
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {data.custom.shortcuts.map((s) => {
+              if (s.kind === "module") {
+                const mod = getModule(s.target);
+                if (!mod) return null;
+                const Icon = mod.icon;
+                return (
+                  <Button key={s.id} variant="outline" asChild>
+                    <Link to={mod.to}><Icon /> {s.label}</Link>
+                  </Button>
+                );
+              }
+              const href = safeExternalUrl(s.target);
+              if (!href) return null;
+              return (
+                <Button key={s.id} variant="outline" asChild>
+                  <a href={href} target="_blank" rel="noopener noreferrer"><ExternalLink /> {s.label}</a>
+                </Button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard icon={ListChecks} label="Open tasks" value={openTasks.length} hint={overdueTasks ? `${overdueTasks} overdue` : "Nothing overdue"} tone={overdueTasks ? "danger" : "default"} />
+        <StatCard icon={Target} label="Active goals" value={activeGoals.length} hint={data.goals.length ? `${data.goals.length} total saved` : "Add a goal anytime"} />
         <StatCard icon={Receipt} label="Unpaid bills" value={formatMoney(totals.unpaidCents, currency)} hint={totals.overdueCount ? `${totals.overdueCount} overdue` : `${totals.unpaidCount} unpaid`} tone={totals.overdueCount ? "danger" : "default"} />
         <StatCard icon={Bell} label="Reminders due soon" value={remSoon.length} hint="Within 24 hours or overdue" tone={remSoon.length ? "warning" : "default"} />
         <StatCard icon={Briefcase} label="Saved opportunities" value={data.opportunities.length} hint="Work & Income Finder" />

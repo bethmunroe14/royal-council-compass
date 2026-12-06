@@ -23,6 +23,7 @@ export function summarizeData(d: AppData): string {
   const chats = Object.values(d.chats).reduce((n, m) => n + m.length, 0);
   return [
     `${d.tasks.length} tasks`,
+    `${d.goals.length} goals`,
     `${d.bills.length} bills`,
     `${d.reminders.length} reminders`,
     `${d.opportunities.length} saved opportunities`,

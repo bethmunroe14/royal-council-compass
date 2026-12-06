@@ -6,9 +6,11 @@ import {
   customAppSchema,
   customPersonaSchema,
   featureIdeaSchema,
+  goalSchema,
   reminderTypeSchema,
   shortcutSchema,
   taskTemplateSchema,
+  userProfileSchema,
   TASK_CATEGORIES,
   BUILT_IN_REMINDER_TYPES,
   opportunitySchema,
@@ -16,6 +18,7 @@ import {
   settingsSchema,
   taskSchema,
   DEFAULT_SETTINGS,
+  DEFAULT_PROFILE,
   type AppData,
   type Customization,
 } from "./schema";
@@ -61,6 +64,8 @@ const migrations: Record<number, Migration> = {
   0: (d) => d,
   // v1 -> v2 adds `custom` and `featureIdeas`; missing fields are filled with defaults by normalizeData.
   1: (d) => d,
+  // v2 -> v3 adds `goals` and `profile`; missing fields are filled with defaults by normalizeData.
+  2: (d) => d,
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -186,6 +191,7 @@ export function normalizeData(input: Record<string, unknown>): { data: AppData; 
     knownTypes.has(r.type) ? r : { ...r, type: "general" },
   );
   data.opportunities = parseList(input["opportunities"], opportunitySchema, "Saved opportunities", issues);
+  data.goals = uniqueById(parseList(input["goals"], goalSchema, "Goals", issues), "Goals", issues);
 
   const rawChats = input["chats"];
   if (isRecord(rawChats)) {
@@ -208,6 +214,12 @@ export function normalizeData(input: Record<string, unknown>): { data: AppData; 
     const s = settingsSchema.safeParse(isRecord(rawSettings) ? rawSettings : {});
     data.settings = s.success ? s.data : { ...DEFAULT_SETTINGS };
     if (!isRecord(input["settings"])) issues.push("Settings could not be read; defaults restored.");
+  }
+  if (input["profile"] !== undefined) {
+    const rawProfile = input["profile"];
+    const p = userProfileSchema.safeParse(isRecord(rawProfile) ? rawProfile : {});
+    data.profile = p.success ? p.data : { ...DEFAULT_PROFILE };
+    if (!isRecord(input["profile"])) issues.push("Profile could not be read; defaults restored.");
   }
   return { data, issues };
 }

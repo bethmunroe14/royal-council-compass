@@ -6,8 +6,9 @@
 - [x] Alexa/Echo centre, storage meter, ownership notes
 - [x] Browser check of all pages; lint and type check clean
 - [x] Browser-test Customize add-member flow
+- [x] Task templates + Command Centre shortcuts (displayed on Home)
+- [x] Consolidated starter modules: Goals (`/goals`), My Profile (`/profile`), Character Studio (`/studio`), Ecosystem Hubs (`/explore`), and optional Work demo examples
 - [ ] Browser-test Customize edit/archive/restore
-- [ ] Task templates + dashboard shortcuts
 - [ ] Muse assets & Rebuild Blueprint — blocked: owner must upload (see docs/MASTER-BLUEPRINT.md)
 - [ ] Home experiences switcher (Dashboard / Virtual World / AI Command Centre) — proposed
 - [ ] Personal Understanding & Assessment Centre (proposed)

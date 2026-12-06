@@ -36,7 +36,8 @@ Contradictions with existing work will be flagged for the owner, not silently ch
 | Royal AI Council (24 personas, demo chat) | DONE — demo only, no live AI |
 | Council meeting: one / all together / compare / smart pick | DONE — browser-checked (21 Nov 2026), demo answers only |
 | Customize: Council add/edit/reorder/archive/restore, categories, reminder types | IN PROGRESS — adding a member browser-checked (saves, survives reload, appears in Council, originals kept); edit/archive/restore not yet browser-tested |
-| Task templates, dashboard shortcuts | NOT DONE |
+| Task templates, dashboard shortcuts | DONE — templates in Customize & Organizer; shortcuts saved in Customize and shown on Command Centre |
+| Goals (`/goals`), My Profile (`/profile`), Character Studio (`/studio`), Ecosystem Hubs (`/explore`) | DONE — local browser storage (schema v3), honest status labels for planned/unconnected areas |
 | Alexa / Echo centre | DONE as honest “Not connected” explainer |
 | Storage meter + unlimited-storage explanation | DONE — Settings page loads; unit-tested |
 | IP / ownership notes | IN PROGRESS — Help page text; legal review is the owner's |

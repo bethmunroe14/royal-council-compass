@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IMAGE_DATA_URL_RE, MAX_IMAGE_DATA_URL_LENGTH, safeExternalUrl } from "./urls";
 
 /** Bump when the stored shape changes, and add a migration in storage.ts. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const PRIORITIES = ["low", "medium", "high"] as const;
 export const TASK_CATEGORIES = [
@@ -33,6 +33,11 @@ export const OPPORTUNITY_STATUSES = [
 export const IDEA_STATUSES = ["idea", "planned", "in-progress", "done"] as const;
 export const APP_STATUSES = ["not-connected", "link-only", "wish-list"] as const;
 export const PERSONA_TONES = ["turquoise", "purple", "pink", "green", "yellow", "gold", "silver"] as const;
+export const GOAL_STATUSES = ["active", "paused", "completed"] as const;
+export const GOAL_CATEGORIES = ["Life", "Money", "Health", "Learning", "Creative", "Career", "Personal"] as const;
+export const COMMUNICATION_STYLES = ["clear-short", "step-by-step", "warm-encouraging", "detailed"] as const;
+export const LEARNING_PREFERENCES = ["visual", "demonstrations", "reading", "hands-on", "listening"] as const;
+export const PACE_PREFERENCES = ["steady", "gentle", "quick"] as const;
 export const BUILT_IN_REMINDER_TYPES = [
   { id: "general", name: "General", emoji: "🔔" },
   { id: "appointment", name: "Appointment", emoji: "📅" },
@@ -173,6 +178,28 @@ export const featureIdeaSchema = z.object({
   updatedAt: timestamp,
 });
 
+export const goalSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().trim().min(1).max(200),
+  category: z.enum(GOAL_CATEGORIES).catch("Personal"),
+  targetDate: isoDate.nullable().catch(null),
+  progress: z.number().int().min(0).max(100).catch(0),
+  status: z.enum(GOAL_STATUSES).catch("active"),
+  nextStep: shortText(300),
+  notes: shortText(5000),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
+export const userProfileSchema = z.object({
+  communicationStyle: z.enum(COMMUNICATION_STYLES).catch("clear-short"),
+  learningPreference: z.enum(LEARNING_PREFERENCES).catch("demonstrations"),
+  pace: z.enum(PACE_PREFERENCES).catch("steady"),
+  focusAreas: shortText(600),
+  strengths: shortText(600),
+  supportNotes: shortText(1000),
+});
+
 export const settingsSchema = z.object({
   displayName: z.string().max(60).catch("Queen"),
   currency: z.enum(CURRENCIES).catch("CAD"),
@@ -195,6 +222,11 @@ export type TextScale = (typeof TEXT_SCALES)[number];
 export type IdeaStatus = (typeof IDEA_STATUSES)[number];
 export type AppStatus = (typeof APP_STATUSES)[number];
 export type PersonaTone = (typeof PERSONA_TONES)[number];
+export type GoalStatus = (typeof GOAL_STATUSES)[number];
+export type GoalCategory = (typeof GOAL_CATEGORIES)[number];
+export type CommunicationStyle = (typeof COMMUNICATION_STYLES)[number];
+export type LearningPreference = (typeof LEARNING_PREFERENCES)[number];
+export type PacePreference = (typeof PACE_PREFERENCES)[number];
 export type Task = z.infer<typeof taskSchema>;
 export type CustomPersona = z.infer<typeof customPersonaSchema>;
 export type CustomApp = z.infer<typeof customAppSchema>;
@@ -202,6 +234,8 @@ export type TaskTemplate = z.infer<typeof taskTemplateSchema>;
 export type ReminderType = z.infer<typeof reminderTypeSchema>;
 export type Shortcut = z.infer<typeof shortcutSchema>;
 export type FeatureIdea = z.infer<typeof featureIdeaSchema>;
+export type Goal = z.infer<typeof goalSchema>;
+export type UserProfile = z.infer<typeof userProfileSchema>;
 export type Bill = z.infer<typeof billSchema>;
 export type Reminder = z.infer<typeof reminderSchema>;
 export type Opportunity = z.infer<typeof opportunitySchema>;
@@ -243,9 +277,11 @@ export interface AppData {
   bills: Bill[];
   reminders: Reminder[];
   opportunities: Opportunity[];
+  goals: Goal[];
   chats: Record<string, ChatMessage[]>;
   guardianChecklist: Record<string, boolean>;
   settings: Settings;
+  profile: UserProfile;
   custom: Customization;
   featureIdeas: FeatureIdea[];
 }
@@ -259,15 +295,26 @@ export const DEFAULT_SETTINGS: Settings = {
   notificationsEnabled: false,
 };
 
+export const DEFAULT_PROFILE: UserProfile = {
+  communicationStyle: "clear-short",
+  learningPreference: "demonstrations",
+  pace: "steady",
+  focusAreas: "",
+  strengths: "",
+  supportNotes: "",
+};
+
 export function createDefaultData(): AppData {
   return {
     tasks: [],
     bills: [],
     reminders: [],
     opportunities: [],
+    goals: [],
     chats: {},
     guardianChecklist: {},
     settings: { ...DEFAULT_SETTINGS },
+    profile: { ...DEFAULT_PROFILE },
     custom: createDefaultCustomization(),
     featureIdeas: [],
   };

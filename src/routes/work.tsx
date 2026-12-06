@@ -57,6 +57,15 @@ const STATUS_VARIANT: Record<OpportunityStatus, "info" | "warning" | "success" |
 
 type Filter = OpportunityStatus | "All";
 
+function makeSampleOpportunities(): Opportunity[] {
+  const now = new Date().toISOString();
+  return [
+    { id: createId(), title: "[Demo sample] Remote customer support specialist", organization: "Sample Co. (not a live listing)", url: "", status: "Interested", notes: "Example card to show how saved opportunities look. Edit or delete anytime.", createdAt: now },
+    { id: createId(), title: "[Demo sample] Weekend craft market table", organization: "Local Community Market (sample)", url: "", status: "Applied", notes: "Example side-income idea. Replace with your own real opportunities.", createdAt: now },
+    { id: createId(), title: "[Demo sample] Virtual assistant — flexible hours", organization: "Sample Agency (not a live listing)", url: "", status: "Interview", notes: "Example card for tracking interview notes and next steps.", createdAt: now },
+  ];
+}
+
 function WorkPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Opportunity | null>(null);
@@ -123,9 +132,20 @@ function OpportunityList({ onNew, onEdit }: { onNew: () => void; onEdit: (o: Opp
         title="No opportunities saved yet"
         description="Found a job post, gig or side-income idea? Save it here so you don’t lose track."
         action={
-          <Button onClick={onNew}>
-            <Plus /> Save your first opportunity
-          </Button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button onClick={onNew}>
+              <Plus /> Save your first opportunity
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                update((d) => ({ ...d, opportunities: makeSampleOpportunities() }));
+                toast.success("Loaded 3 demo sample opportunities");
+              }}
+            >
+              Try 3 demo examples
+            </Button>
+          </div>
         }
       />
     );

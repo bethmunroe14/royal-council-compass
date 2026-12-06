@@ -13,12 +13,16 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as BillsRouteImport } from './routes/bills'
 import { Route as CustomizeRouteImport } from './routes/customize'
+import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as GoalsRouteImport } from './routes/goals'
 import { Route as GuardianRouteImport } from './routes/guardian'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as IdeasRouteImport } from './routes/ideas'
 import { Route as OrganizerRouteImport } from './routes/organizer'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RemindersRouteImport } from './routes/reminders'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as CouncilIndexRouteImport } from './routes/council.index'
 import { Route as CouncilPersonaIdRouteImport } from './routes/council.$personaId'
@@ -44,6 +48,16 @@ const CustomizeRoute = CustomizeRouteImport.update({
   path: '/customize',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoalsRoute = GoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuardianRoute = GuardianRouteImport.update({
   id: '/guardian',
   path: '/guardian',
@@ -64,6 +78,11 @@ const OrganizerRoute = OrganizerRouteImport.update({
   path: '/organizer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RemindersRoute = RemindersRouteImport.update({
   id: '/reminders',
   path: '/reminders',
@@ -72,6 +91,11 @@ const RemindersRoute = RemindersRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkRoute = WorkRouteImport.update({
@@ -100,12 +124,16 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AppsRoute
   '/bills': typeof BillsRoute
   '/customize': typeof CustomizeRoute
+  '/explore': typeof ExploreRoute
+  '/goals': typeof GoalsRoute
   '/guardian': typeof GuardianRoute
   '/help': typeof HelpRoute
   '/ideas': typeof IdeasRoute
   '/organizer': typeof OrganizerRoute
+  '/profile': typeof ProfileRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
+  '/studio': typeof StudioRoute
   '/work': typeof WorkRoute
   '/council/$personaId': typeof CouncilPersonaIdRoute
   '/council/meeting': typeof CouncilMeetingRoute
@@ -116,12 +144,16 @@ export interface FileRoutesByTo {
   '/apps': typeof AppsRoute
   '/bills': typeof BillsRoute
   '/customize': typeof CustomizeRoute
+  '/explore': typeof ExploreRoute
+  '/goals': typeof GoalsRoute
   '/guardian': typeof GuardianRoute
   '/help': typeof HelpRoute
   '/ideas': typeof IdeasRoute
   '/organizer': typeof OrganizerRoute
+  '/profile': typeof ProfileRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
+  '/studio': typeof StudioRoute
   '/work': typeof WorkRoute
   '/council/$personaId': typeof CouncilPersonaIdRoute
   '/council/meeting': typeof CouncilMeetingRoute
@@ -133,12 +165,16 @@ export interface FileRoutesById {
   '/apps': typeof AppsRoute
   '/bills': typeof BillsRoute
   '/customize': typeof CustomizeRoute
+  '/explore': typeof ExploreRoute
+  '/goals': typeof GoalsRoute
   '/guardian': typeof GuardianRoute
   '/help': typeof HelpRoute
   '/ideas': typeof IdeasRoute
   '/organizer': typeof OrganizerRoute
+  '/profile': typeof ProfileRoute
   '/reminders': typeof RemindersRoute
   '/settings': typeof SettingsRoute
+  '/studio': typeof StudioRoute
   '/work': typeof WorkRoute
   '/council/$personaId': typeof CouncilPersonaIdRoute
   '/council/meeting': typeof CouncilMeetingRoute
@@ -151,12 +187,16 @@ export interface FileRouteTypes {
     | '/apps'
     | '/bills'
     | '/customize'
+    | '/explore'
+    | '/goals'
     | '/guardian'
     | '/help'
     | '/ideas'
     | '/organizer'
+    | '/profile'
     | '/reminders'
     | '/settings'
+    | '/studio'
     | '/work'
     | '/council/$personaId'
     | '/council/meeting'
@@ -167,12 +207,16 @@ export interface FileRouteTypes {
     | '/apps'
     | '/bills'
     | '/customize'
+    | '/explore'
+    | '/goals'
     | '/guardian'
     | '/help'
     | '/ideas'
     | '/organizer'
+    | '/profile'
     | '/reminders'
     | '/settings'
+    | '/studio'
     | '/work'
     | '/council/$personaId'
     | '/council/meeting'
@@ -183,12 +227,16 @@ export interface FileRouteTypes {
     | '/apps'
     | '/bills'
     | '/customize'
+    | '/explore'
+    | '/goals'
     | '/guardian'
     | '/help'
     | '/ideas'
     | '/organizer'
+    | '/profile'
     | '/reminders'
     | '/settings'
+    | '/studio'
     | '/work'
     | '/council/$personaId'
     | '/council/meeting'
@@ -200,12 +248,16 @@ export interface RootRouteChildren {
   AppsRoute: typeof AppsRoute
   BillsRoute: typeof BillsRoute
   CustomizeRoute: typeof CustomizeRoute
+  ExploreRoute: typeof ExploreRoute
+  GoalsRoute: typeof GoalsRoute
   GuardianRoute: typeof GuardianRoute
   HelpRoute: typeof HelpRoute
   IdeasRoute: typeof IdeasRoute
   OrganizerRoute: typeof OrganizerRoute
+  ProfileRoute: typeof ProfileRoute
   RemindersRoute: typeof RemindersRoute
   SettingsRoute: typeof SettingsRoute
+  StudioRoute: typeof StudioRoute
   WorkRoute: typeof WorkRoute
   CouncilPersonaIdRoute: typeof CouncilPersonaIdRoute
   CouncilMeetingRoute: typeof CouncilMeetingRoute
@@ -242,6 +294,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomizeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/goals': {
+      id: '/goals'
+      path: '/goals'
+      fullPath: '/goals'
+      preLoaderRoute: typeof GoalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guardian': {
       id: '/guardian'
       path: '/guardian'
@@ -270,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reminders': {
       id: '/reminders'
       path: '/reminders'
@@ -282,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/work': {
@@ -320,12 +400,16 @@ const rootRouteChildren: RootRouteChildren = {
   AppsRoute: AppsRoute,
   BillsRoute: BillsRoute,
   CustomizeRoute: CustomizeRoute,
+  ExploreRoute: ExploreRoute,
+  GoalsRoute: GoalsRoute,
   GuardianRoute: GuardianRoute,
   HelpRoute: HelpRoute,
   IdeasRoute: IdeasRoute,
   OrganizerRoute: OrganizerRoute,
+  ProfileRoute: ProfileRoute,
   RemindersRoute: RemindersRoute,
   SettingsRoute: SettingsRoute,
+  StudioRoute: StudioRoute,
   WorkRoute: WorkRoute,
   CouncilPersonaIdRoute: CouncilPersonaIdRoute,
   CouncilMeetingRoute: CouncilMeetingRoute,

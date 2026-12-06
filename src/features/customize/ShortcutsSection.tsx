@@ -25,7 +25,7 @@ export function ShortcutsSection() {
     const r = validateShortcut(draft, shortcuts, createId());
     if (!r.ok) return setErrors(r.errors);
     update((d) => ({ ...d, custom: { ...d.custom, shortcuts: [...d.custom.shortcuts, r.value] } }));
-    toast.success(`Shortcut “${r.value.label}” added`, { description: "Saved. Showing shortcuts on the Command Centre is the next step." });
+    toast.success(`Shortcut “${r.value.label}” added`, { description: "It now appears on your Command Centre." });
     setDraft({ label: "", kind: draft.kind, target: draft.kind === "module" ? (SECTIONS[0]?.id ?? "") : "" });
     setErrors({});
   };
