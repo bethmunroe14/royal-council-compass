@@ -76,7 +76,7 @@ function Home() {
     <div className="space-y-10">
       {/* Home Experience Switcher (founder-approved: AI Command Centre default, My Dashboard, Virtual World) */}
       <div
-        role="tablist"
+        role="group"
         aria-label="Home experience"
         className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-2 shadow-soft"
       >
@@ -91,19 +91,24 @@ function Home() {
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => setExperience(tab.id)}
               className={
                 active
-                  ? "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-bold text-navy-foreground shadow-soft sm:flex-none"
-                  : "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-foreground hover:bg-muted sm:flex-none"
+                  ? "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-bold text-navy-foreground shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-none"
+                  : "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-none"
               }
             >
-              <Icon className="size-4 text-turquoise" aria-hidden />
+              <Icon className={active ? "size-4 text-turquoise" : "size-4 text-teal-ink"} aria-hidden />
               <span>{tab.label}</span>
               {tab.badge && (
-                <span className="rounded-full bg-turquoise/20 px-2 py-0.5 text-[0.7rem] font-bold text-turquoise">
+                <span
+                  className={
+                    active
+                      ? "rounded-full bg-turquoise/20 px-2 py-0.5 text-[0.7rem] font-bold text-turquoise"
+                      : "rounded-full bg-tone-turquoise-soft px-2 py-0.5 text-[0.7rem] font-bold text-tone-turquoise"
+                  }
+                >
                   {tab.badge}
                 </span>
               )}
@@ -206,6 +211,9 @@ function Home() {
           <div className="flex flex-wrap gap-2">
             <Button asChild><Link to="/organizer"><ListChecks /> Organizer</Link></Button>
             <Button variant="outline" asChild><Link to="/goals"><Target /> Goals</Link></Button>
+            <Button variant="outline" asChild><Link to="/bills"><Receipt /> Bills</Link></Button>
+            <Button variant="outline" asChild><Link to="/reminders"><Bell /> Reminders</Link></Button>
+            <Button variant="outline" asChild><Link to="/customize" hash="shortcuts"><SlidersHorizontal /> Shortcuts</Link></Button>
           </div>
         </div>
       )}
@@ -213,9 +221,9 @@ function Home() {
       <DataGate>
         <Dashboard />
       </DataGate>
-        </>
-      )}
 
+      {experience === "command" && (
+        <>
       {/* Council preview */}
       <section aria-labelledby="council-preview">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -278,6 +286,10 @@ function Home() {
           })}
         </ul>
       </section>
+        </>
+      )}
+        </>
+      )}
     </div>
   );
 }
