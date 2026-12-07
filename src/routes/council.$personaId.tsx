@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Send, Trash2, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Headphones, Heart, Mic, Radio, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Notice } from "@/components/app/Notice";
@@ -84,7 +84,7 @@ function PersonaView({ personaId }: { personaId: string }) {
   const t = TONE_CLASSES[persona.tone];
 
   return (
-    <div>
+    <div className="surface-council-room p-5 sm:p-8">
       <Link to="/council" className="mb-6 inline-flex min-h-11 items-center gap-2 font-bold text-teal-ink hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> All Council members
       </Link>
@@ -244,7 +244,7 @@ function ChatPanel({ persona }: { persona: CouncilMember }) {
         {messages.map((m) =>
           m.role === "user" ? (
             <div key={m.id} className="flex justify-end">
-              <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-navy px-4 py-3 text-navy-foreground">
+              <p className="council-question-bubble max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md px-4 py-3 font-medium">
                 <span className="sr-only">You: </span>
                 {m.text}
               </p>
@@ -311,10 +311,27 @@ function ChatPanel({ persona }: { persona: CouncilMember }) {
               aria-describedby={error ? "chat-err" : "chat-hint"}
             />
           </div>
-          <Button type="submit" size="icon" aria-label="Send message" className="size-12">
-            <Send />
+          <Button
+            type="submit"
+            size="icon"
+            aria-label="Send message"
+            className="size-12 rounded-full bg-council-pink text-navy-foreground shadow-soft hover:bg-council-pink/90"
+          >
+            <Heart className="size-5 fill-current" aria-hidden />
           </Button>
         </form>
+        <div className="flex flex-wrap items-center gap-2 pt-1" aria-label="Voice mode controls (not connected)">
+          <Button type="button" size="sm" disabled className="rounded-full bg-council-blue text-navy-foreground opacity-65">
+            <Radio className="size-4" aria-hidden /> Hear Me
+          </Button>
+          <Button type="button" size="sm" disabled className="rounded-full bg-council-pink text-navy-foreground opacity-65">
+            <Mic className="size-4" aria-hidden /> Listen to Me
+          </Button>
+          <Button type="button" size="sm" disabled className="rounded-full bg-council-blue text-navy-foreground opacity-65">
+            <Headphones className="size-4" aria-hidden /> Talk to Me, Love
+          </Button>
+          <span className="text-xs text-muted-foreground">Voice modes not connected in this free version.</span>
+        </div>
         {error ? (
           <p id="chat-err" className="text-sm font-bold text-destructive">
             {error}
@@ -325,8 +342,8 @@ function ChatPanel({ persona }: { persona: CouncilMember }) {
           </p>
         )}
 
-        <div className="flex flex-col gap-2 rounded-xl bg-muted/60 p-3 sm:flex-row sm:items-end">
-          <div className="flex-1">
+        <div className="space-y-2.5 rounded-xl bg-muted/60 p-3">
+          <div>
             <label htmlFor="helper-select" className="mb-1 block text-sm font-bold">
               Invite a Council member to help
             </label>
@@ -339,16 +356,18 @@ function ChatPanel({ persona }: { persona: CouncilMember }) {
               ))}
             </NativeSelect>
           </div>
-          <Button variant="navy" disabled={!helper} onClick={() => helper && invite(helper.id)}>
-            <UserPlus /> Invite (demo)
-          </Button>
-          {helper && (
-            <Button variant="ghost" asChild>
-              <Link to="/council/$personaId" params={{ personaId: helper.id }}>
-                Open {helper.name.split(" ")[0]}’s chat
-              </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="navy" disabled={!helper} onClick={() => helper && invite(helper.id)}>
+              <UserPlus /> Invite (demo)
             </Button>
-          )}
+            {helper && (
+              <Button variant="ghost" asChild>
+                <Link to="/council/$personaId" params={{ personaId: helper.id }}>
+                  Open {helper.name.split(" ")[0]}’s chat
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -6,8 +6,13 @@ import {
   Briefcase,
   CalendarClock,
   CheckCircle2,
+  Compass,
+  Crown,
   ExternalLink,
+  Globe2,
+  LayoutDashboard,
   ListChecks,
+  Palette,
   Plus,
   Receipt,
   SlidersHorizontal,
@@ -65,10 +70,88 @@ function Home() {
   const { ready, data } = useAppData();
   const now = useNow();
   const name = data.settings.displayName.trim() || "Queen";
+  const [experience, setExperience] = useState<"command" | "dashboard" | "world">("command");
 
   return (
     <div className="space-y-10">
+      {/* Home Experience Switcher (founder-approved: AI Command Centre default, My Dashboard, Virtual World) */}
+      <div
+        role="tablist"
+        aria-label="Home experience"
+        className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-2 shadow-soft"
+      >
+        {[
+          { id: "command" as const, label: "AI Command Centre", icon: Crown, badge: "Default" },
+          { id: "dashboard" as const, label: "My Dashboard", icon: LayoutDashboard },
+          { id: "world" as const, label: "Virtual World", icon: Globe2, badge: "Preview" },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = experience === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setExperience(tab.id)}
+              className={
+                active
+                  ? "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-bold text-navy-foreground shadow-soft sm:flex-none"
+                  : "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-foreground hover:bg-muted sm:flex-none"
+              }
+            >
+              <Icon className="size-4 text-turquoise" aria-hidden />
+              <span>{tab.label}</span>
+              {tab.badge && (
+                <span className="rounded-full bg-turquoise/20 px-2 py-0.5 text-[0.7rem] font-bold text-turquoise">
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {experience === "world" ? (
+        <section aria-labelledby="world-title" className="surface-aurora rounded-4xl px-6 py-10 sm:px-10 sm:py-14">
+          <div className="grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
+            <div>
+              <Badge variant="info" className="mb-4">Planned experience · Preview concept</Badge>
+              <h1 id="world-title" className="text-4xl font-semibold leading-tight sm:text-5xl">
+                <span className="text-gradient-brand">I’m Ready Virtual World</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-lg text-navy-muted">
+                A calm, interactive space where your Royal AI Council, Character Studio, and daily hubs live together.
+                The full 3D Virtual World is planned for a future phase — today you can visit the Council Room, build
+                characters, or explore all Ecosystem Hubs.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button variant="hero" size="lg" asChild>
+                  <Link to="/council">
+                    <Sparkles /> Enter Council Room
+                  </Link>
+                </Button>
+                <Button variant="glass" size="lg" asChild>
+                  <Link to="/studio">
+                    <Palette /> Character Studio
+                  </Link>
+                </Button>
+                <Button variant="glass" size="lg" asChild>
+                  <Link to="/explore">
+                    <Compass /> Ecosystem Hubs
+                  </Link>
+                </Button>
+              </div>
+            </div>
+            <div className="flex justify-center">
+              <Mascot size="xl" showSlotLabel />
+            </div>
+          </div>
+        </section>
+      ) : (
+        <>
       {/* Hero */}
+      {experience === "command" && (
       <section
         aria-labelledby="hero-title"
         className="surface-aurora relative overflow-hidden rounded-4xl px-6 py-10 sm:px-10 sm:py-14"
@@ -97,6 +180,11 @@ function Home() {
                   <Sparkles /> Meet the Council
                 </Link>
               </Button>
+              <Button variant="glass" size="lg" asChild>
+                <Link to="/explore">
+                  <Compass /> All Ecosystem Hubs
+                </Link>
+              </Button>
             </div>
           </div>
           <div className="flex justify-center">
@@ -104,10 +192,29 @@ function Home() {
           </div>
         </div>
       </section>
+      )}
+
+      {experience === "dashboard" && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wider text-teal-ink">My Dashboard</p>
+            <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">
+              {ready ? `${greeting(now)}, ${name}` : "My Dashboard"}
+            </h1>
+            <p className="mt-1 text-muted-foreground">Your tasks, goals, bills, reminders, and shortcuts at a glance.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild><Link to="/organizer"><ListChecks /> Organizer</Link></Button>
+            <Button variant="outline" asChild><Link to="/goals"><Target /> Goals</Link></Button>
+          </div>
+        </div>
+      )}
 
       <DataGate>
         <Dashboard />
       </DataGate>
+        </>
+      )}
 
       {/* Council preview */}
       <section aria-labelledby="council-preview">

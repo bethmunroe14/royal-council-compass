@@ -35,7 +35,7 @@ function CouncilPage() {
   }, [q, council.active]);
 
   return (
-    <div>
+    <div className="surface-council-room p-5 sm:p-8">
       <PageHeader
         icon={Sparkles}
         eyebrow="Royal AI Council"
@@ -43,9 +43,9 @@ function CouncilPage() {
         description={`${council.active.length} members — the original 24 plus any you add. Each has a specialty, and any of them can help outside it.`}
         actions={
           <>
-            <Button asChild>
+            <Button asChild className="bg-council-purple text-navy-foreground hover:bg-council-purple/90">
               <Link to="/council/meeting">
-                <Users /> Council meeting
+                <Users /> Talk to Council
               </Link>
             </Button>
             <Button variant="outline" asChild>

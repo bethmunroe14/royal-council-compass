@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Columns3, MessageCircle, Users, Wand2 } from "lucide-react";
+import { ArrowRight, Columns3, Heart, MessageCircle, Users, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -41,7 +41,7 @@ const MODES: { id: MeetingMode | "one"; label: string; hint: string; icon: typeo
 
 function MeetingPage() {
   return (
-    <div>
+    <div className="surface-council-room p-5 sm:p-8">
       <PageHeader
         icon={Users}
         eyebrow="Royal AI Council"
@@ -203,7 +203,8 @@ function Meeting() {
               </p>
             )}
           </div>
-          <Button type="submit" size="lg">
+          <Button type="submit" size="lg" className="bg-council-purple text-navy-foreground hover:bg-council-purple/90">
+            <Heart className="size-4 fill-current text-council-pink" aria-hidden />
             {mode === "smart" ? "Find the best member" : mode === "compare" ? "Compare answers" : "Ask the Council"}
           </Button>
         </form>

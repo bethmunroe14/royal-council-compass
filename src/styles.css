@@ -83,6 +83,11 @@
   --color-tone-silver: var(--tone-silver);
   --color-tone-silver-soft: var(--tone-silver-soft);
 
+  --color-council-ink: var(--council-ink);
+  --color-council-purple: var(--council-purple);
+  --color-council-pink: var(--council-pink);
+  --color-council-blue: var(--council-blue);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -176,6 +181,17 @@
     conic-gradient(from 200deg, var(--turquoise), oklch(0.7 0.13 300), oklch(0.82 0.1 355), oklch(0.88 0.1 95), var(--turquoise));
   --gradient-sheen: linear-gradient(135deg, oklch(1 0 0), oklch(0.96 0.02 200));
 
+  /* Founder-approved Council Room palette (violet-purple candy + Tiffany cyan #0ABAB5 + pastel pink, accessible dark ink) */
+  --council-ink: oklch(0.18 0.04 275);
+  --council-purple: oklch(0.46 0.18 295);
+  --council-pink: oklch(0.58 0.2 350);
+  --council-blue: oklch(0.48 0.16 250);
+  --gradient-council-room:
+    radial-gradient(65% 75% at 90% 8%, oklch(0.713 0.122 191.3 / 0.3), transparent 60%),
+    radial-gradient(55% 65% at 10% 95%, oklch(0.76 0.15 350 / 0.26), transparent 62%),
+    linear-gradient(145deg, oklch(0.93 0.055 298), oklch(0.89 0.075 292) 55%, oklch(0.92 0.05 220));
+  --gradient-question-bubble: linear-gradient(135deg, oklch(0.83 0.1 245), oklch(0.91 0.075 350));
+
   --shadow-soft-value: 0 1px 2px oklch(0.228 0.053 265 / 0.06), 0 8px 24px -12px oklch(0.228 0.053 265 / 0.18);
   --shadow-glow-value: 0 10px 40px -10px oklch(0.713 0.122 191.3 / 0.55);
 }
@@ -237,6 +253,20 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-soft-value);
+}
+
+@utility surface-council-room {
+  background: var(--gradient-council-room);
+  color: var(--council-ink);
+  border: 2px solid oklch(0.713 0.122 191.3 / 0.55);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-soft-value);
+}
+
+@utility council-question-bubble {
+  background: var(--gradient-question-bubble);
+  color: var(--council-ink);
+  border: 1px solid oklch(0.48 0.16 250 / 0.35);
 }
 
 @utility mascot-orb {

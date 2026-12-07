@@ -8,7 +8,10 @@
 - [x] Browser-test Customize add-member flow
 - [x] Task templates + Command Centre shortcuts (displayed on Home)
 - [x] Consolidated starter modules: Goals (`/goals`), My Profile (`/profile`), Character Studio (`/studio`), Ecosystem Hubs (`/explore`), and optional Work demo examples
-- [ ] Browser-test Customize edit/archive/restore
+- [x] Home experiences switcher (AI Command Centre / My Dashboard / Virtual World preview)
+- [x] Council Room founder-approved visual direction (violet-purple candy surface, Tiffany cyan accents, blue-to-pink question bubbles, heart send control, labelled disabled voice controls)
+- [x] Removed unused SectionInProgress placeholder
+- [x] Browser-tested consolidated screens (Home switcher, Council Room, Persona chat, Explore, Goals, Profile, Studio, Work, Customize, mobile width)
+- [ ] Browser-test Customize edit/archive/restore actions
 - [ ] Muse assets & Rebuild Blueprint — blocked: owner must upload (see docs/MASTER-BLUEPRINT.md)
-- [ ] Home experiences switcher (Dashboard / Virtual World / AI Command Centre) — proposed
 - [ ] Personal Understanding & Assessment Centre (proposed)
