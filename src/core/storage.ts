@@ -23,6 +23,7 @@ import {
   type Customization,
 } from "./schema";
 import { PERSONAS } from "@/features/council/personas";
+import { seedStarterTaskTemplates } from "./custom";
 import type { ZodTypeAny } from "zod";
 
 export const STORAGE_KEY = "im-ready:data";
@@ -44,8 +45,7 @@ export interface StoredEnvelope {
 }
 
 export type ParseResult =
-  | { ok: true; data: AppData; issues: string[]; version: number }
-  | { ok: false; error: string };
+  { ok: true; data: AppData; issues: string[]; version: number } | { ok: false; error: string };
 
 export type LoadResult =
   | { status: "empty"; data: AppData }
@@ -66,18 +66,15 @@ const migrations: Record<number, Migration> = {
   1: (d) => d,
   // v2 -> v3 adds `goals` and `profile`; missing fields are filled with defaults by normalizeData.
   2: (d) => d,
+  // v3 -> v4 records one-time starter routine seeding so deleted starters stay deleted.
+  3: (d) => d,
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-function parseList<T>(
-  value: unknown,
-  schema: ZodTypeAny,
-  label: string,
-  issues: string[],
-): T[] {
+function parseList<T>(value: unknown, schema: ZodTypeAny, label: string, issues: string[]): T[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) {
     issues.push(`${label}: saved value was not a list and could not be read.`);
@@ -96,7 +93,13 @@ function parseList<T>(
   return out;
 }
 
-function parseNameList(value: unknown, label: string, issues: string[], max = 40, limit = 200): string[] {
+function parseNameList(
+  value: unknown,
+  label: string,
+  issues: string[],
+  max = 40,
+  limit = 200,
+): string[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) {
     issues.push(`${label}: saved value was not a list and could not be read.`);
@@ -115,11 +118,17 @@ function parseNameList(value: unknown, label: string, issues: string[], max = 40
     seen.add(k);
     out.push(v.trim());
   }
-  if (dropped > 0) issues.push(`${label}: ${dropped} item${dropped === 1 ? "" : "s"} could not be read.`);
+  if (dropped > 0)
+    issues.push(`${label}: ${dropped} item${dropped === 1 ? "" : "s"} could not be read.`);
   return out.slice(0, limit);
 }
 
-function uniqueById<T extends { id: string }>(list: T[], label: string, issues: string[], reserved: Set<string> = new Set()): T[] {
+function uniqueById<T extends { id: string }>(
+  list: T[],
+  label: string,
+  issues: string[],
+  reserved: Set<string> = new Set(),
+): T[] {
   const seen = new Set<string>(reserved);
   const out: T[] = [];
   let dupes = 0;
@@ -151,24 +160,49 @@ export function normalizeCustomization(input: unknown, issues: string[]): Custom
     BUILT_IN_PERSONA_IDS,
   );
   c.councilOrder = parseNameList(input["councilOrder"], "Council order", issues, 80, 1000);
-  c.councilArchived = parseNameList(input["councilArchived"], "Archived Council members", issues, 80, 1000);
-  c.apps = uniqueById(parseList(input["apps"], customAppSchema, "Custom apps", issues), "Custom apps", issues);
+  c.councilArchived = parseNameList(
+    input["councilArchived"],
+    "Archived Council members",
+    issues,
+    80,
+    1000,
+  );
+  c.apps = uniqueById(
+    parseList(input["apps"], customAppSchema, "Custom apps", issues),
+    "Custom apps",
+    issues,
+  );
   c.taskCategories = parseNameList(input["taskCategories"], "Task categories", issues).filter(
     (n) => !(TASK_CATEGORIES as readonly string[]).some((b) => b.toLowerCase() === n.toLowerCase()),
   );
-  c.taskTemplates = uniqueById(parseList(input["taskTemplates"], taskTemplateSchema, "Task templates", issues), "Task templates", issues);
+  c.taskTemplates = uniqueById(
+    parseList(input["taskTemplates"], taskTemplateSchema, "Task templates", issues),
+    "Task templates",
+    issues,
+  );
+  c.starterTemplatesSeeded = input["starterTemplatesSeeded"] === true;
   c.reminderTypes = uniqueById(
     parseList(input["reminderTypes"], reminderTypeSchema, "Reminder types", issues),
     "Reminder types",
     issues,
     new Set(BUILT_IN_REMINDER_TYPES.map((t) => t.id)),
   );
-  c.shortcuts = uniqueById(parseList(input["shortcuts"], shortcutSchema, "Dashboard shortcuts", issues), "Dashboard shortcuts", issues);
+  c.shortcuts = uniqueById(
+    parseList(input["shortcuts"], shortcutSchema, "Dashboard shortcuts", issues),
+    "Dashboard shortcuts",
+    issues,
+  );
   c.hiddenModules = parseNameList(input["hiddenModules"], "Hidden menu items", issues, 80);
 
   // Templates must point at a known category.
   const cats = new Set([...TASK_CATEGORIES, ...c.taskCategories].map((x) => x.toLowerCase()));
-  c.taskTemplates = c.taskTemplates.map((t) => (cats.has(t.category.toLowerCase()) ? t : { ...t, category: "Other" }));
+  c.taskTemplates = c.taskTemplates.map((t) =>
+    cats.has(t.category.toLowerCase()) ? t : { ...t, category: "Other" },
+  );
+  if (!c.starterTemplatesSeeded) {
+    c.taskTemplates = seedStarterTaskTemplates(c.taskTemplates);
+    c.starterTemplatesSeeded = true;
+  }
   return c;
 }
 
@@ -180,17 +214,34 @@ export function normalizeData(input: Record<string, unknown>): { data: AppData; 
   const knownCategories = new Map(
     [...TASK_CATEGORIES, ...data.custom.taskCategories].map((c) => [c.toLowerCase(), c] as const),
   );
-  data.tasks = parseList<AppData["tasks"][number]>(input["tasks"], taskSchema, "Tasks", issues).map((t) => ({
-    ...t,
-    category: knownCategories.get(t.category.toLowerCase()) ?? "Other",
-  }));
-  data.featureIdeas = uniqueById(parseList(input["featureIdeas"], featureIdeaSchema, "Feature ideas", issues), "Feature ideas", issues);
-  data.bills = parseList(input["bills"], billSchema, "Bills", issues);
-  const knownTypes = new Set([...BUILT_IN_REMINDER_TYPES.map((t) => t.id), ...data.custom.reminderTypes.map((t) => t.id)]);
-  data.reminders = parseList<AppData["reminders"][number]>(input["reminders"], reminderSchema, "Reminders", issues).map((r) =>
-    knownTypes.has(r.type) ? r : { ...r, type: "general" },
+  data.tasks = parseList<AppData["tasks"][number]>(input["tasks"], taskSchema, "Tasks", issues).map(
+    (t) => ({
+      ...t,
+      category: knownCategories.get(t.category.toLowerCase()) ?? "Other",
+    }),
   );
-  data.opportunities = parseList(input["opportunities"], opportunitySchema, "Saved opportunities", issues);
+  data.featureIdeas = uniqueById(
+    parseList(input["featureIdeas"], featureIdeaSchema, "Feature ideas", issues),
+    "Feature ideas",
+    issues,
+  );
+  data.bills = parseList(input["bills"], billSchema, "Bills", issues);
+  const knownTypes = new Set([
+    ...BUILT_IN_REMINDER_TYPES.map((t) => t.id),
+    ...data.custom.reminderTypes.map((t) => t.id),
+  ]);
+  data.reminders = parseList<AppData["reminders"][number]>(
+    input["reminders"],
+    reminderSchema,
+    "Reminders",
+    issues,
+  ).map((r) => (knownTypes.has(r.type) ? r : { ...r, type: "general" }));
+  data.opportunities = parseList(
+    input["opportunities"],
+    opportunitySchema,
+    "Saved opportunities",
+    issues,
+  );
   data.goals = uniqueById(parseList(input["goals"], goalSchema, "Goals", issues), "Goals", issues);
 
   const rawChats = input["chats"];
@@ -232,7 +283,8 @@ export function parseStoredJson(raw: string): ParseResult {
   } catch {
     return { ok: false, error: "The saved information is not valid JSON." };
   }
-  if (!isRecord(parsed)) return { ok: false, error: "The saved information has an unexpected shape." };
+  if (!isRecord(parsed))
+    return { ok: false, error: "The saved information has an unexpected shape." };
 
   let version: number;
   let body: Record<string, unknown>;
@@ -345,7 +397,10 @@ export function saveAppData(storage: StorageLike | null, data: AppData): SaveRes
         error: "This browser’s storage is full. Export a backup, then remove old items or chats.",
       };
     }
-    return { ok: false, error: "Your browser refused to save. Your latest change is only in this open tab." };
+    return {
+      ok: false,
+      error: "Your browser refused to save. Your latest change is only in this open tab.",
+    };
   }
 }
 

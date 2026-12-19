@@ -1,5 +1,6 @@
 import {
   BUILT_IN_REMINDER_TYPES,
+  STARTER_TASK_TEMPLATES,
   TASK_CATEGORIES,
   type AppData,
   type AppStatus,
@@ -9,6 +10,8 @@ import {
   type Task,
 } from "./schema";
 import { addDays, toISODate } from "./dates";
+import { createId } from "./ids";
+import { removeById, upsertById } from "./collections";
 
 export const APP_STATUS_LABELS: Record<AppStatus, string> = {
   "not-connected": "Not connected",
@@ -60,7 +63,9 @@ export function uniqueNames(list: string[]): string[] {
 }
 
 export function isBuiltInCategory(name: string): boolean {
-  return (TASK_CATEGORIES as readonly string[]).some((c) => c.toLowerCase() === name.trim().toLowerCase());
+  return (TASK_CATEGORIES as readonly string[]).some(
+    (c) => c.toLowerCase() === name.trim().toLowerCase(),
+  );
 }
 
 /** Validates a new category name against built-in and existing names. Returns an error message or null. */
@@ -68,7 +73,8 @@ export function validateCategoryName(name: string, existing: string[]): string |
   const v = name.trim();
   if (!v) return "Type a category name.";
   if (v.length > 40) return "Keep category names under 40 characters.";
-  if (allTaskCategories(existing).some((c) => c.toLowerCase() === v.toLowerCase())) return "That category already exists.";
+  if (allTaskCategories(existing).some((c) => c.toLowerCase() === v.toLowerCase()))
+    return "That category already exists.";
   return null;
 }
 
@@ -76,7 +82,8 @@ export function validateCategoryName(name: string, existing: string[]): string |
 export function removeTaskCategory(data: AppData, name: string): AppData {
   const k = name.toLowerCase();
   const moveTask = (t: Task) => (t.category.toLowerCase() === k ? { ...t, category: "Other" } : t);
-  const moveTpl = (t: TaskTemplate) => (t.category.toLowerCase() === k ? { ...t, category: "Other" } : t);
+  const moveTpl = (t: TaskTemplate) =>
+    t.category.toLowerCase() === k ? { ...t, category: "Other" } : t;
   return {
     ...data,
     tasks: data.tasks.map(moveTask),
@@ -109,13 +116,60 @@ export function removeReminderType(data: AppData, id: string): AppData {
 }
 
 /** Builds a task draft from a template. Due date is relative to `today`. */
-export function taskFromTemplate(t: TaskTemplate, today: Date): Pick<Task, "title" | "notes" | "priority" | "category" | "dueDate"> {
+export function taskFromTemplate(
+  t: TaskTemplate,
+  today: Date,
+): Pick<Task, "title" | "notes" | "priority" | "category" | "dueDate"> {
   return {
     title: t.title,
     notes: t.notes,
     priority: t.priority,
     category: t.category,
     dueDate: t.dueInDays === null ? null : toISODate(addDays(today, t.dueInDays)),
+  };
+}
+
+/** Creates a new, incomplete task. The template ID and creation time are never reused. */
+export function createTaskFromTemplate(
+  t: TaskTemplate,
+  today: Date,
+  id = createId(),
+  now = new Date(),
+): Task {
+  return {
+    ...taskFromTemplate(t, today),
+    id,
+    completed: false,
+    createdAt: now.toISOString(),
+    completedAt: null,
+  };
+}
+
+/** Adds only missing starters, never replacing a saved ID or a user's template with the same name. */
+export function seedStarterTaskTemplates(existing: TaskTemplate[]): TaskTemplate[] {
+  const ids = new Set(existing.map((t) => t.id));
+  const names = new Set(existing.map((t) => t.name.trim().toLowerCase()));
+  const missing = STARTER_TASK_TEMPLATES.filter(
+    (t) => !ids.has(t.id) && !names.has(t.name.toLowerCase()),
+  ).map((t) => ({ ...t }));
+  return missing.length > 0 ? [...existing, ...missing] : existing;
+}
+
+export function isStarterTaskTemplate(id: string): boolean {
+  return STARTER_TASK_TEMPLATES.some((t) => t.id === id);
+}
+
+export function upsertTaskTemplate(data: AppData, template: TaskTemplate): AppData {
+  return {
+    ...data,
+    custom: { ...data.custom, taskTemplates: upsertById(data.custom.taskTemplates, template) },
+  };
+}
+
+export function removeTaskTemplate(data: AppData, id: string): AppData {
+  return {
+    ...data,
+    custom: { ...data.custom, taskTemplates: removeById(data.custom.taskTemplates, id) },
   };
 }
 

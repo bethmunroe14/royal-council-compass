@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IMAGE_DATA_URL_RE, MAX_IMAGE_DATA_URL_LENGTH, safeExternalUrl } from "./urls";
 
 /** Bump when the stored shape changes, and add a migration in storage.ts. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const PRIORITIES = ["low", "medium", "high"] as const;
 export const TASK_CATEGORIES = [
@@ -32,11 +32,38 @@ export const OPPORTUNITY_STATUSES = [
 ] as const;
 export const IDEA_STATUSES = ["idea", "planned", "in-progress", "done"] as const;
 export const APP_STATUSES = ["not-connected", "link-only", "wish-list"] as const;
-export const PERSONA_TONES = ["turquoise", "purple", "pink", "green", "yellow", "gold", "silver"] as const;
+export const PERSONA_TONES = [
+  "turquoise",
+  "purple",
+  "pink",
+  "green",
+  "yellow",
+  "gold",
+  "silver",
+] as const;
 export const GOAL_STATUSES = ["active", "paused", "completed"] as const;
-export const GOAL_CATEGORIES = ["Life", "Money", "Health", "Learning", "Creative", "Career", "Personal"] as const;
-export const COMMUNICATION_STYLES = ["clear-short", "step-by-step", "warm-encouraging", "detailed"] as const;
-export const LEARNING_PREFERENCES = ["visual", "demonstrations", "reading", "hands-on", "listening"] as const;
+export const GOAL_CATEGORIES = [
+  "Life",
+  "Money",
+  "Health",
+  "Learning",
+  "Creative",
+  "Career",
+  "Personal",
+] as const;
+export const COMMUNICATION_STYLES = [
+  "clear-short",
+  "step-by-step",
+  "warm-encouraging",
+  "detailed",
+] as const;
+export const LEARNING_PREFERENCES = [
+  "visual",
+  "demonstrations",
+  "reading",
+  "hands-on",
+  "listening",
+] as const;
 export const PACE_PREFERENCES = ["steady", "gentle", "quick"] as const;
 export const BUILT_IN_REMINDER_TYPES = [
   { id: "general", name: "General", emoji: "🔔" },
@@ -232,6 +259,54 @@ export type CustomPersona = z.infer<typeof customPersonaSchema>;
 export type CustomApp = z.infer<typeof customAppSchema>;
 export type TaskTemplate = z.infer<typeof taskTemplateSchema>;
 export type ReminderType = z.infer<typeof reminderTypeSchema>;
+
+/** Optional built-in starting points. They are copied into local data once, then owned by the user. */
+export const STARTER_TASK_TEMPLATES = [
+  {
+    id: "starter-morning-kickstart",
+    name: "Morning Kickstart",
+    title: "Start my morning routine",
+    notes:
+      "Drink some water, open the curtains, review today’s top priorities, and take one small first step.",
+    priority: "medium",
+    category: "Personal",
+    dueInDays: 0,
+  },
+  {
+    id: "starter-weekly-bills-mail-review",
+    name: "Weekly Bills & Mail Review",
+    title: "Review bills and mail",
+    notes:
+      "Open the mail, check upcoming bills, and note anything that needs action. Use this routine again next week.",
+    priority: "high",
+    category: "Money",
+    dueInDays: 0,
+  },
+  {
+    id: "starter-weekly-reset",
+    name: "Weekly Reset",
+    title: "Do my weekly reset",
+    notes:
+      "Clear one small space, review the week ahead, check unfinished tasks, and choose a manageable next step.",
+    priority: "medium",
+    category: "Home",
+    dueInDays: 0,
+  },
+  {
+    id: "starter-evening-wind-down",
+    name: "Evening Wind-Down",
+    title: "Start my evening wind-down",
+    notes:
+      "Put things away, prepare what you need for tomorrow, and choose a calming way to finish the day.",
+    priority: "low",
+    category: "Health",
+    dueInDays: 0,
+  },
+] satisfies readonly TaskTemplate[];
+
+export function createStarterTaskTemplates(): TaskTemplate[] {
+  return STARTER_TASK_TEMPLATES.map((template) => ({ ...template }));
+}
 export type Shortcut = z.infer<typeof shortcutSchema>;
 export type FeatureIdea = z.infer<typeof featureIdeaSchema>;
 export type Goal = z.infer<typeof goalSchema>;
@@ -252,6 +327,8 @@ export interface Customization {
   apps: CustomApp[];
   taskCategories: string[];
   taskTemplates: TaskTemplate[];
+  /** Prevents a deleted starter routine from being seeded again on the next load. */
+  starterTemplatesSeeded: boolean;
   reminderTypes: ReminderType[];
   shortcuts: Shortcut[];
   /** Module ids hidden from the main menu. */
@@ -265,7 +342,8 @@ export function createDefaultCustomization(): Customization {
     councilArchived: [],
     apps: [],
     taskCategories: [],
-    taskTemplates: [],
+    taskTemplates: createStarterTaskTemplates(),
+    starterTemplatesSeeded: true,
     reminderTypes: [],
     shortcuts: [],
     hiddenModules: [],

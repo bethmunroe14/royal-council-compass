@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,8 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+- Keep routine starter defaults in the existing task-template schema and mark one-time seeding in versioned customization data; this preserves edits and prevents deleted starters from reappearing.
+- Use the shared task-template creation and CRUD helpers with AppData updates; this keeps the Organizer and Customize consistent without a separate persistence system.
